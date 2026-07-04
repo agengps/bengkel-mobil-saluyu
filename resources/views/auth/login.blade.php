@@ -5,10 +5,10 @@
     <title>Login - Bengkel Saluyu</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    {{-- Bootstrap --}}
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    {{-- Bootstrap Icons --}}
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
@@ -66,25 +66,25 @@
         </p>
     </div>
 
-    {{-- ✅ SUCCESS REGISTER --}}
+    
     @if (session('success'))
         <div class="alert alert-success text-center small">
             {{ session('success') }}
         </div>
     @endif
 
-    {{-- ❌ ERROR LOGIN --}}
+   
     @if ($errors->any())
         <div class="alert alert-danger small">
             {{ $errors->first() }}
         </div>
     @endif
 
-    {{-- FORM LOGIN --}}
+    
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        {{-- Email --}}
+        
         <div class="mb-3">
             <label class="form-label fw-semibold">Email</label>
             <input type="email"
@@ -95,7 +95,7 @@
                    required autofocus>
         </div>
 
-        {{-- Password --}}
+        
         <div class="mb-3">
             <label class="form-label fw-semibold">Password</label>
 
@@ -114,7 +114,7 @@
             </div>
         </div>
 
-        {{-- BUTTON LOGIN --}}
+        
         <div class="d-grid mb-3">
             <button type="submit" class="btn btn-gradient fw-bold">
                 Masuk Sekarang
@@ -125,7 +125,7 @@
             Belum Punya Akun?
         </div>
 
-        {{-- REGISTER --}}
+        
         <div class="d-grid">
             <a href="{{ route('register') }}"
                class="btn btn-gradient-purple fw-bold">

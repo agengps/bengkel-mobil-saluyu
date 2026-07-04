@@ -5,147 +5,242 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard Admin')</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        body {
-            background-color: #f5f6fa;
+
+        body{
+            background:#f5f6fa;
+            font-size:14px;
         }
-        .sidebar {
-            width: 260px;
-            min-height: 100vh;
-            background: linear-gradient(180deg, #4e54c8, #3f37ff);
+
+        .sidebar{
+
+            width:260px;
+            min-height:100vh;
+            background:linear-gradient(180deg,#4e54c8,#3f37ff);
+
         }
-        .sidebar a {
-            color: #ffffff;
-            text-decoration: none;
-            padding: 12px 20px;
-            display: block;
-            border-radius: 8px;
-            margin-bottom: 6px;
+
+        .brand{
+
+            font-size:22px;
+            font-weight:700;
+            color:#fff;
+
         }
+
+        .sidebar a{
+
+            color:#fff;
+            text-decoration:none;
+            padding:12px 18px;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            border-radius:8px;
+            margin-bottom:6px;
+            transition:.2s;
+
+        }
+
         .sidebar a:hover,
-        .sidebar a.active {
-            background: rgba(255,255,255,0.2);
+        .sidebar a.active{
+
+            background:rgba(255,255,255,.18);
+
         }
-        .content {
-            margin-left: 260px;
-            padding: 30px;
+
+        .menu-title{
+
+            font-size:11px;
+            color:#ddd;
+            margin-top:18px;
+            margin-bottom:8px;
+            text-transform:uppercase;
+
         }
-        .sidebar .menu-title {
-            font-size: 12px;
-            text-transform: uppercase;
-            opacity: 0.7;
-            margin: 15px 0 8px;
-            padding-left: 20px;
+
+        .content{
+
+            margin-left:260px;
+            padding:30px;
+
         }
+
+        .offcanvas{
+            background: linear-gradient(180deg,#4e54c8,#3f37ff);
+        }
+
+        .offcanvas-body{
+            padding:20px;
+        }   
+
+        .offcanvas .brand{
+            color:#fff;
+        }
+
+        .offcanvas .menu-title{
+            color:rgba(255,255,255,.7);
+        }
+
+        .offcanvas a{
+            color:#fff;
+            text-decoration:none;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px 18px;
+            border-radius:8px;
+            margin-bottom:6px;
+        }
+
+        .offcanvas a:hover,
+        .offcanvas a.active{
+            background:rgba(255,255,255,.15);       
+        }
+        
+        @media (max-width:991px){
+
+            .content{
+
+                margin-left:0;
+                padding:20px;
+
+            }
+
+        }
+
     </style>
+
 </head>
+
 <body>
 
-<!-- SIDEBAR -->
-<div class="sidebar position-fixed p-3">
-    <h4 class="text-white fw-bold mb-4">Halo Admin</h4>
+{{-- Navbar Mobile --}}
+<nav class="navbar navbar-light bg-white shadow-sm d-lg-none">
 
-    <!-- DASHBOARD -->
-    <a href="{{ route('admin.dashboard') }}"
-       class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-        <i class="bi bi-speedometer2 me-2"></i> Dashboard
-    </a>
+    <div class="container-fluid">
 
-    <div class="menu-title text-white">Operasional</div>
+        <button class="btn btn-primary"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#sidebar">
 
-    <!-- BOOKING -->
-    <a href="{{ route('admin.bookings.index') }}"
-       class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
-        <i class="bi bi-calendar-event me-2"></i> Manajemen Booking
-    </a>
+            <i class="bi bi-list"></i>
 
-    <!-- MEKANIK -->
-    <a href="{{ route('admin.mechanics.index') }}"
-       class="{{ request()->routeIs('admin.mechanics.*') ? 'active' : '' }}">
-        <i class="bi bi-person-gear me-2"></i> Manajemen Mekanik
-    </a>
+        </button>
 
-    <!-- SPAREPART -->
-    <a href="{{ route('admin.spareparts.index') }}"
-       class="{{ request()->routeIs('admin.spareparts.*') ? 'active' : '' }}">
-        <i class="bi bi-box-seam me-2"></i> Manajemen Sparepart
-    </a>
+        <span class="fw-bold">
+            Dashboard Admin
+        </span>
 
-    <!-- LAYANAN -->
-    <a href="{{ route('admin.services.index') }}"
-       class="{{ request()->routeIs('admin.services.*') ? 'active' : '' }}">
-        <i class="bi bi-tools me-2"></i> Manajemen Layanan
-    </a>
+    </div>
 
-    <div class="menu-title text-white">Laporan</div>
+</nav>
 
-    <!-- LAPORAN BOOKING -->
-    <a href="{{ route('admin.reports.bookings') }}"
-       class="{{ request()->routeIs('admin.reports.bookings') ? 'active' : '' }}">
-        <i class="bi bi-file-earmark-text me-2"></i> Laporan Booking
-    </a>
+{{-- Sidebar Desktop --}}
+<div class="sidebar position-fixed p-3 d-none d-lg-block">
 
-    
-    {{-- <a href="{{ route('admin.reports.services') }}"
-       class="nav-link {{ request()->routeIs('admin.reports.services') ? 'active' : '' }}">
-        <i class="bi bi-wrench-adjustable"></i>
-        Laporan Layanan
-    </a>
+    @include('layouts.admin-menu')
 
-    <a href="{{ route('admin.reports.spareparts') }}"
-        class="{{ request()->routeIs('admin.reports.spareparts') ? 'active' : '' }}">
-        <i class="bi bi-file-earmark-text me-2"></i> Laporan Sparepart
-    </a>
-
-    <a href="{{ route('admin.reports.sparepart.sales') }}"
-        class="{{ request()->routeIs('admin.reports.sparepart.sales') ? 'active' : '' }}">
-        <i class="bi bi-cash-stack me-2"></i> Laporan Penjualan Sparepart
-    </a> --}}
-
-
-
-
-
-    
-    <!-- <a href="{{ route('admin.reports.services') }}"
-       class="{{ request()->routeIs('admin.reports.services') ? 'active' : '' }}">
-        <i class="bi bi-file-earmark-bar-graph me-2"></i> Laporan Layanan
-    </a> -->
-
-    <!-- LAPORAN SPAREPART -->
-    <!-- <a href="{{ route('admin.reports.spareparts') }}"
-       class="{{ request()->routeIs('admin.reports.spareparts') ? 'active' : '' }}">
-        <i class="bi bi-archive me-2"></i> Laporan Sparepart
-    </a> -->
-
-   
-
-    <hr class="text-white">
-
-    <!-- LOGOUT -->
-    <a href="{{ route('logout') }}"
-       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-        <i class="bi bi-box-arrow-right me-2"></i> Logout
-    </a>
-
-    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-        @csrf
-    </form>
 </div>
 
-<!-- CONTENT -->
+{{-- Sidebar Mobile --}}
+<div class="offcanvas offcanvas-start text-bg-primary" tabindex="-1" id="sidebar">
+
+    <div class="offcanvas-header">
+
+        <h5 class="offcanvas-title">
+
+            Halo Admin
+
+        </h5>
+
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas">
+        </button>
+
+    </div>
+
+    <div class="offcanvas-body p-3">
+
+        @include('layouts.admin-menu')
+
+    </div>
+
+</div>
+
 <div class="content">
+
     @yield('content')
+
 </div>
 
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@stack('scripts')
+
+@if(session('success'))
+
+<script>
+
+Swal.fire({
+
+    icon:'success',
+
+    title:'Berhasil',
+
+    text:@json(session('success')),
+
+    confirmButtonColor:'#0d6efd'
+
+});
+
+</script>
+
+@endif
+
+<script>
+
+document.querySelectorAll('.btn-delete').forEach(btn=>{
+
+    btn.addEventListener('click',()=>{
+
+        const form=btn.closest('.delete-form');
+
+        Swal.fire({
+
+            title:'Yakin hapus data?',
+
+            text:'Data yang dihapus tidak dapat dikembalikan',
+
+            icon:'warning',
+
+            showCancelButton:true,
+
+            confirmButtonText:'Hapus',
+
+            cancelButtonText:'Batal',
+
+            confirmButtonColor:'#dc3545'
+
+        }).then((r)=>{
+
+            if(r.isConfirmed){
+
+                form.submit();
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
 
 </body>
 </html>

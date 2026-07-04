@@ -24,13 +24,13 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    // Relasi: 1 user punya banyak booking
+    
     public function bookings()
     {
         return $this->hasMany(Booking::class);
     }
 
-    // Cek role
+    
     public function isAdmin()
     {
         return $this->role === 'admin';

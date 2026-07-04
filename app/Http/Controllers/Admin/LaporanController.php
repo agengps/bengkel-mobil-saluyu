@@ -4,14 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use App\Models\Sparepart;
 use Illuminate\Support\Facades\DB;
 
 class LaporanController extends Controller
 {
-    // =======================
-    // LAPORAN BOOKING
-    // =======================
     public function booking()
     {
         $bookings = Booking::with(['user', 'service'])
@@ -21,19 +17,13 @@ class LaporanController extends Controller
         return view('admin.reports.booking', compact('bookings'));
     }
 
-    // =======================
-    // LAPORAN LAYANAN
-    // =======================
     public function service()
     {
-        $services = Booking::select(
-                'services.name as service_name',
-                DB::raw('COUNT(bookings.id) as total_booking')
-            )
+        $services = Booking::select( 'services.id', 'services.name as service_name', DB::raw('COUNT(bookings.id) as total_booking'))
             ->join('services', 'bookings.service_id', '=', 'services.id')
-            ->where('bookings.status', 'selesai')
-            ->groupBy('services.name')
-            ->orderBy('total_booking', 'desc')
+            ->where('bookings.status', Booking::STATUS_SELESAI)
+            ->groupBy('services.id', 'services.name')
+            ->orderByDesc('total_booking')
             ->get();
 
         return view('admin.reports.service', compact('services'));
@@ -41,25 +31,27 @@ class LaporanController extends Controller
 
     public function sparepart()
     {
-        $spareparts = Sparepart::orderBy('name', 'asc')->get();
+        $spareparts = DB::table('booking_spareparts')
+            ->join('spareparts', 'booking_spareparts.sparepart_id', '=', 'spareparts.id')
+            ->select( 'spareparts.name', DB::raw('SUM(booking_spareparts.qty) as total_terjual'), DB::raw('SUM(booking_spareparts.qty * booking_spareparts.price) as total_pendapatan'))
+            ->groupBy('spareparts.id', 'spareparts.name')
+            ->orderByDesc('total_terjual')
+            ->get();
 
         return view('admin.reports.spareparts', compact('spareparts'));
     }
 
     public function sparepartSales()
     {
-        $sales = DB::table('bookings')
-            ->join('services', 'bookings.service_id', '=', 'services.id')
-            ->where('bookings.status', 'selesai')
-            ->select('services.name as service_name',
-            DB::raw('COUNT(bookings.id) as total_transaksi'),
-            DB::raw('SUM(services.start_price) as total_pendapatan')
-        )
-        ->groupBy('services.name')
-        ->orderBy('total_pendapatan', 'desc')
-        ->get();
+        $sales = DB::table('booking_spareparts')
+            ->join('spareparts', 'booking_spareparts.sparepart_id', '=', 'spareparts.id')
+            ->join('bookings', 'booking_spareparts.booking_id', '=', 'bookings.id')
+            ->where('bookings.status', Booking::STATUS_SELESAI)
+            ->select('spareparts.name', DB::raw('SUM(booking_spareparts.qty) as total_terjual'), DB::raw('SUM(booking_spareparts.qty * booking_spareparts.price) as total_pendapatan'))
+            ->groupBy('spareparts.id', 'spareparts.name')
+            ->orderByDesc('total_pendapatan')
+            ->get();
 
-    return view('admin.reports.sparepart-sales', compact('sales'));
+        return view('admin.reports.sparepart-sales', compact('sales'));
     }
 }
-

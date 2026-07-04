@@ -4,34 +4,26 @@
 
 @section('content')
 
-{{-- JARAK DARI NAVBAR --}}
-<div style="margin-top:120px"></div>
+<div class="container my-5 pt-5">
 
-<div class="container mb-5">
-
-    <!-- JUDUL -->
     <div class="text-center mb-5">
         <h2 class="fw-bold">Riwayat Booking Anda</h2>
         <p class="text-muted">Berikut riwayat layanan kendaraan Anda</p>
     </div>
 
-    <!-- FILTER -->
     <form method="GET" class="row g-3 mb-4 justify-content-center">
+
         <div class="col-md-4">
-            <input type="text"
-                   name="search"
-                   class="form-control form-control-lg"
-                   placeholder="Cari layanan / kendaraan / plat"
-                   value="{{ request('search') }}">
+            <input type="text" name="search" class="form-control form-control-lg" placeholder="Cari layanan / kendaraan / plat" value="{{ request('search') }}">
         </div>
 
         <div class="col-md-3">
             <select name="status" class="form-select form-select-lg">
                 <option value="">Semua Status</option>
-                <option value="menunggu">Menunggu</option>
-                <option value="diproses">Diproses</option>
-                <option value="selesai">Selesai</option>
-                <option value="ditolak">Ditolak</option>
+                <option value="menunggu" {{ request('status')=='menunggu'?'selected':'' }}>Menunggu</option>
+                <option value="diproses" {{ request('status')=='diproses'?'selected':'' }}>Diproses</option>
+                <option value="selesai" {{ request('status')=='selesai'?'selected':'' }}>Selesai</option>
+                <option value="ditolak" {{ request('status')=='ditolak'?'selected':'' }}>Ditolak</option>
             </select>
         </div>
 
@@ -41,60 +33,111 @@
 
         <div class="col-md-2 d-grid">
             <a href="{{ route('home') }}" class="btn btn-outline-secondary btn-lg">
-                Kembali
+                Reset
             </a>
         </div>
+
     </form>
 
-    <!-- CARD TABLE -->
     <div class="card shadow-sm border-0 rounded-4">
         <div class="card-body p-0">
 
+            @if($bookings->isEmpty())
+                <div class="text-center py-5">
+                    <h5 class="text-muted">Belum ada riwayat booking</h5>
+                    <a href="{{ route('customer.booking.create') }}" class="btn btn-danger mt-3">
+                        Booking Sekarang
+                    </a>
+                </div>
+            @else
+
             <div class="table-responsive">
                 <table class="table align-middle mb-0 text-center">
-                    <thead class="border-bottom">
+                    <thead class="table-light">
                         <tr class="fw-semibold">
                             <th>No</th>
                             <th>Tanggal</th>
-                            <th>Nama Kendaraan</th>
+                            <th>Kendaraan</th>
                             <th>Plat Nomor</th>
                             <th>Layanan</th>
                             <th>Status</th>
-                            <th>Alasan Ditolak</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        @forelse($bookings as $booking)
+                        @foreach($bookings as $booking)
+
+                        @php
+                            $statusMap = [
+                                'menunggu' => ['label'=>'Menunggu','class'=>'warning text-dark'],
+                                'diproses' => ['label'=>'Diproses','class'=>'primary'],
+                                'selesai' => ['label'=>'Selesai','class'=>'success'],
+                                'ditolak' => ['label'=>'Ditolak','class'=>'danger'],
+                            ];
+                            $status = $statusMap[$booking->status] ?? null;
+                        @endphp
+
                         <tr>
+
                             <td>{{ $loop->iteration }}</td>
-                            <td>{{ \Carbon\Carbon::parse($booking->booking_date)->format('d-m-Y') }}</td>
-                            <td>{{ $booking->vehicle_name }}</td>
-                            <td>{{ $booking->plate_number }}</td>
-                            <td>{{ $booking->service->name }}</td>
+
                             <td>
-                                @if($booking->status == 'menunggu')
-                                    <span class="badge bg-warning text-dark px-3 py-2">Menunggu</span>
-                                @elseif($booking->status == 'diproses')
-                                    <span class="badge bg-primary px-3 py-2">Diproses</span>
-                                @elseif($booking->status == 'selesai')
-                                    <span class="badge bg-success px-3 py-2">Selesai</span>
+                                {{ $booking->booking_date
+                                    ? \Carbon\Carbon::parse($booking->booking_date)->format('d-m-Y')
+                                    : '-' }}
+                            </td>
+
+                            <td>{{ $booking->vehicle_name }}</td>
+
+                            <td class="fw-semibold">
+                                {{ strtoupper($booking->plate_number) }}
+                            </td>
+
+                            <td>{{ optional($booking->service)->name ?? '-' }}</td>
+
+                            <td>
+                                @if($status)
+                                    <span class="badge bg-{{ $status['class'] }} px-3 py-2">
+                                        {{ $status['label'] }}
+                                    </span>
                                 @else
-                                    <span class="badge bg-danger px-3 py-2">Ditolak</span>
+                                    <span class="badge bg-secondary">
+                                        {{ $booking->status }}
+                                    </span>
                                 @endif
                             </td>
-                            <td>{{ $booking->rejection_reason ?? '-' }}</td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="7" class="py-5 text-muted">
-                                Belum ada riwayat booking
+
+                            <td>
+                                @if($booking->status == 'ditolak')
+                                    <small class="text-danger">
+                                        {{ $booking->rejection_reason ?? '-' }}
+                                    </small>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
                             </td>
+
+                            <td>
+                                <a href="{{ route('customer.bookings.show', $booking->id) }}"
+                                   class="btn btn-sm btn-info">
+                                    Detail
+                                </a>
+                            </td>
+
                         </tr>
-                        @endforelse
+
+                        @endforeach
                     </tbody>
                 </table>
             </div>
+            
+            <div class="p-3">
+                {{ $bookings->withQueryString()->links() }}
+            </div>
+
+            @endif
 
         </div>
     </div>

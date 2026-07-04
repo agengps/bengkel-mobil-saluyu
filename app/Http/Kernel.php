@@ -54,7 +54,11 @@ class Kernel extends HttpKernel
      */
     protected $routeMiddleware = [
         'auth' => \App\Http\Middleware\Authenticate::class,
+        'no_admin' => \App\Http\Middleware\NoAdmin::class,
+        // 'no_admin' => \App\Http\Middleware\PreventAdminAccess::class,
+        'redirect.admin' => \App\Http\Middleware\RedirectIfAdmin::class,
         'is_admin' => \App\Http\Middleware\IsAdmin::class,
+        'is_customer' => \App\Http\Middleware\IsCustomer::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,

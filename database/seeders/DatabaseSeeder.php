@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
         UserSeeder::class,
         ServiceSeeder::class,
         SparepartSeeder::class,
-        TestimonialSeeder::class,
      ]);
 }
 

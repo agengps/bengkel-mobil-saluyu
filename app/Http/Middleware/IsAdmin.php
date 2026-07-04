@@ -10,12 +10,16 @@ class IsAdmin
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
-            abort(403, 'ANDA TIDAK MEMILIKI AKSES');
+        // Belum login
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        // Login tapi bukan admin
+        if (Auth::user()->role !== 'admin') {
+            return response()->view('errors.admin-denied', [], 403);
         }
 
         return $next($request);
     }
 }
-
-

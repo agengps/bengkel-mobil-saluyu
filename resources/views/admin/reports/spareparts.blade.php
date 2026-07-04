@@ -1,53 +1,121 @@
 @extends('layouts.admin')
 
-@section('title', 'Laporan Sparepart')
+@section('title', 'Laporan Penggunaan Sparepart')
 
 @section('content')
+
 <div class="container-fluid">
 
-    <h3 class="fw-bold mb-1">Laporan Sparepart</h3>
-    <p class="text-muted mb-4">Data stok dan harga sparepart bengkel</p>
+    <h3 class="fw-bold mb-1">
+        Laporan Penggunaan Sparepart
+    </h3>
+
+    <p class="text-muted mb-4">
+        Ringkasan penggunaan sparepart per booking
+    </p>
 
     <div class="card shadow-sm">
         <div class="card-body">
 
-            <table class="table table-bordered table-hover align-middle text-center">
-                <thead class="table-primary">
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Sparepart</th>
-                        <th>Stok</th>
-                        <th>Harga</th>
-                        <th>Status</th>
-                        <th>Tanggal Ditambahkan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($spareparts as $sparepart)
+            @php
+                $groupedUsages = $usages->groupBy('booking_id');
+            @endphp
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-primary text-center">
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td class="text-start">{{ $sparepart->name }}</td>
-                            <td>{{ $sparepart->stock }}</td>
-                            <td>Rp {{ number_format($sparepart->price, 0, ',', '.') }}</td>
-                            <td>
-                                @if ($sparepart->stock > 0)
-                                    <span class="badge bg-success">Tersedia</span>
-                                @else
-                                    <span class="badge bg-danger">Habis</span>
-                                @endif
+                            <th width="60">No</th>
+                            <th>Customer</th>
+                            <th>Kendaraan</th>
+                            <th>Sparepart Digunakan</th>
+                            <th width="120">Total Qty</th>
+                            <th width="180">Total Harga</th>
+                            <th width="130">Tanggal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    @forelse($groupedUsages as $bookingId => $items)
+
+                        @php
+                            $booking = optional($items->first())->booking;
+
+                            $totalQty = $items->sum('qty');
+
+                            $totalHarga = $items->sum('subtotal');
+                        @endphp
+
+                        <tr>
+
+                            <td class="text-center">
+                                {{ $loop->iteration }}
                             </td>
-                            <td>{{ $sparepart->created_at->format('d-m-Y') }}</td>
+
+                            <td>
+                                {{ $booking->user->name ?? '-' }}
+                            </td>
+
+                            <td>
+                                {{ $booking->vehicle_name ?? '-' }}
+                            </td>
+
+                            <td>
+
+                                @foreach($items as $item)
+
+                                    <span class="badge bg-primary me-1 mb-1 p-2">
+
+                                        {{ $item->sparepart->name }}
+                                        ({{ $item->qty }})
+
+                                    </span>
+
+                                @endforeach
+
+                            </td>
+
+                            <td class="text-center">
+                                {{ $totalQty }}
+                            </td>
+
+                            <td>
+                                Rp {{ number_format($totalHarga,0,',','.') }}
+                            </td>
+
+                            <td>
+                                {{ optional($booking->created_at)->format('d-m-Y') }}
+                            </td>
+
                         </tr>
+
                     @empty
+
                         <tr>
-                            <td colspan="6">Data sparepart belum tersedia</td>
+
+                            <td colspan="7"
+                                class="text-center text-muted py-4">
+
+                                Belum ada data penggunaan sparepart
+
+                            </td>
+
                         </tr>
+
                     @endforelse
-                </tbody>
-            </table>
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
     </div>
 
 </div>
+
 @endsection

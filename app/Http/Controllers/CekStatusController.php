@@ -15,14 +15,21 @@ class CekStatusController extends Controller
     public function cek(Request $request)
     {
         $request->validate([
-            'plate_number' => 'required',
+            'plate_number' => 'required|string|max:20',
         ]);
 
-        $booking = Booking::with('service','user')
-            ->where('plate_number', $request->plate_number)
+        $plate = strtoupper(trim($request->plate_number));
+
+        $booking = Booking::with(['service', 'user', 'mechanicAssignment.mechanic','invoice' ])
+            ->where('plate_number', $plate)
             ->latest()
             ->first();
 
+        if (!$booking) {
+            return back()
+                ->withInput()
+                ->with('error', 'Data tidak ditemukan');
+        }
         return view('cek_status.index', compact('booking'));
     }
 }

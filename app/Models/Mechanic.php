@@ -16,7 +16,10 @@ class Mechanic extends Model
         'is_active',
     ];
 
-    // Relasi: mechanic punya banyak booking melalui assignment
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
     public function mechanicAssignments()
     {
         return $this->hasMany(MechanicAssignment::class);
@@ -24,6 +27,13 @@ class Mechanic extends Model
 
     public function bookings()
     {
-        return $this->belongsToMany(Booking::class, 'mechanic_assignments');
+        return $this->belongsToMany(Booking::class, 'mechanic_assignments')
+                    ->withPivot('assigned_at')
+                    ->withTimestamps();
+    }
+
+    public function isActive()
+    {
+        return $this->is_active;
     }
 }

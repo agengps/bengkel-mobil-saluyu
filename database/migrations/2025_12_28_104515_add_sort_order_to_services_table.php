@@ -13,9 +13,10 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('mechanics', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+        Schema::table('services', function (Blueprint $table) {
+            //
+            $table->integer('sort_order')->default(0)->after('id');
+
         });
     }
 
@@ -26,6 +27,9 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('mechanics');
+        Schema::table('services', function (Blueprint $table) {
+            //
+            $table->dropColumn('sort_order');
+        });
     }
 };

@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
             'email' => 'admin@gmail.com',
             'password' => Hash::make('password'),
             'role' => 'admin',
-            'phone' => '081234567890',
+            'phone_number' => '081234567890',
         ]);
 
         // Customer dummy
@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
             'email' => 'ria@gmail.com',
             'password' => Hash::make('password'),
             'role' => 'customer',
-            'phone' => '081298765432',
+            'phone_number' => '081298765432',
         ]);
 
         User::create([
@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
             'email' => 'budi@gmail.com',
             'password' => Hash::make('password'),
             'role' => 'customer',
-            'phone' => '081211122233',
+            'phone_number' => '081211122233',
         ]);
     }
 }

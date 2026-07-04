@@ -13,10 +13,12 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('mechanic_assignments', function (Blueprint $table) {
-        $table->timestamp('assigned_at')->nullable()->after('mechanic_id');
-    });
-
+        Schema::table('bookings', function (Blueprint $table) {
+            //
+            $table->bigInteger('service_price')->default(0);
+            $table->bigInteger('sparepart_price')->default(0);
+            $table->bigInteger('grand_total')->default(0);
+        });
     }
 
     /**
@@ -26,7 +28,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('mechanic_assignments', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table) {
             //
         });
     }

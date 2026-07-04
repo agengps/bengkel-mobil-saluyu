@@ -17,9 +17,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('booking_id')->constrained('bookings')->onDelete('cascade');
             $table->foreignId('mechanic_id')->constrained('mechanics')->onDelete('cascade');
+            $table->timestamp('assigned_at')->nullable();
             $table->timestamps();
         });
-
     }
 
     /**

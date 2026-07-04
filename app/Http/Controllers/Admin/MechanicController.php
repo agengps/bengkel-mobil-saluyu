@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 
 class MechanicController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'is_admin']);
+    }
+
     public function index()
     {
         $mechanics = Mechanic::latest()->get();
@@ -22,8 +27,9 @@ class MechanicController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
-            'skill' => 'required',
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'skill' => 'required|string|max:255',
         ]);
 
         Mechanic::create([
@@ -33,8 +39,7 @@ class MechanicController extends Controller
             'is_active' => true
         ]);
 
-        return redirect()->route('admin.mechanics.index')
-            ->with('success', 'Mekanik berhasil ditambahkan');
+        return redirect()->route('admin.mechanics.index') ->with('success', 'Mekanik berhasil ditambahkan');
     }
 
     public function edit(Mechanic $mechanic)
@@ -45,21 +50,33 @@ class MechanicController extends Controller
     public function update(Request $request, Mechanic $mechanic)
     {
         $request->validate([
-            'name' => 'required',
-            'skill' => 'required',
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'skill' => 'required|string|max:255',
         ]);
 
-        $mechanic->update($request->all());
+        $mechanic->update([
+            'name' => $request->name,
+            'phone' => $request->phone,
+            'skill' => $request->skill,
+        ]);
 
-        return redirect()->route('admin.mechanics.index')
-            ->with('success', 'Data mekanik diperbarui');
+        return redirect()->route('admin.mechanics.index') ->with('success', 'Data mekanik diperbarui');
     }
 
     public function destroy(Mechanic $mechanic)
     {
         $mechanic->delete();
 
-        return redirect()->route('admin.mechanics.index')
-            ->with('success', 'Mekanik dihapus');
+        return redirect()->route('admin.mechanics.index') ->with('success', 'Mekanik dihapus');
+    }
+
+    public function toggle(Mechanic $mechanic)
+    {
+        $mechanic->update([
+            'is_active' => !$mechanic->is_active
+        ]);
+
+        return back()->with('success', 'Status mekanik diperbarui');
     }
 }

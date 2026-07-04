@@ -13,11 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('mechanics', function (Blueprint $table) {
-        $table->string('skill')->after('phone');
-        $table->boolean('is_active')->default(true)->after('skill');
-    });
+        Schema::table('bookings', function (Blueprint $table) {
+            //
+            $table->boolean('invoice')->default(0);
 
+        });
     }
 
     /**
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('mechanics', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table) {
             //
         });
     }

@@ -3,146 +3,197 @@
 @section('title', 'Edit Sparepart')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row mb-3">
-        <div class="col">
-            <h4 class="fw-bold">Edit Sparepart</h4>
+
+<style>
+    body{
+        background:#f4f7fb;
+    }
+
+    .page-header{
+        background:linear-gradient(135deg,#0d6efd,#0047b3);
+        color:white;
+        padding:25px 30px;
+        border-radius:20px;
+        margin-bottom:25px;
+        box-shadow:0 5px 20px rgba(13,110,253,.15);
+    }
+
+    .modern-card{
+        border:none;
+        border-radius:20px;
+        overflow:hidden;
+        box-shadow:0 4px 20px rgba(0,0,0,.08);
+    }
+
+    .modern-card .card-header{
+        background:white;
+        border-bottom:1px solid #edf2f7;
+        padding:18px 25px;
+    }
+
+    .modern-card .card-body{
+        padding:25px;
+    }
+
+    .form-label{
+        font-weight:600;
+        margin-bottom:8px;
+    }
+
+    .form-control,
+    .form-select{
+        border-radius:12px;
+        min-height:48px;
+        border:1px solid #dbe5f1;
+    }
+
+    textarea.form-control{
+        min-height:120px;
+    }
+
+    .form-control:focus,
+    .form-select:focus{
+        border-color:#0d6efd;
+        box-shadow:0 0 0 .15rem rgba(13,110,253,.15);
+    }
+
+    .preview-box{
+        background:#f8fbff;
+        border:1px solid #e5eef9;
+        border-radius:15px;
+        padding:15px;
+    }
+
+    .preview-image{
+        width:220px;
+        border-radius:15px;
+        border:3px solid #eef2f7;
+        object-fit:cover;
+    }
+
+    .action-area{
+        border-top:1px solid #edf2f7;
+        margin-top:25px;
+        padding-top:20px;
+    }
+</style>
+
+<div class="container-fluid py-3">
+
+    <div class="page-header d-flex justify-content-between align-items-center">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                Edit Sparepart
+            </h3>
+
+            <small>
+                Perbarui informasi sparepart yang tersedia di bengkel
+            </small>
         </div>
-        <div class="col text-end">
-            <a href="{{ route('admin.spareparts.index') }}" class="btn btn-secondary">
-                 Kembali
-            </a>
-        </div>
+
+        <a href="{{ route('admin.spareparts.index') }}" class="btn btn-light">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Kembali
+
+        </a>
+
     </div>
 
-    {{-- Alert Error --}}
     @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger shadow-sm border-0">
+
             <ul class="mb-0">
+
                 @foreach ($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
+
             </ul>
+
         </div>
     @endif
 
-    <div class="card shadow-sm">
+    <div class="card modern-card">
+
+        <div class="card-header">
+            <h5 class="mb-0 fw-semibold">
+                Form Edit Sparepart
+            </h5>
+        </div>
+
         <div class="card-body">
-            <form action="{{ route('admin.spareparts.update', $sparepart->id) }}"
-                  method="POST"
-                  enctype="multipart/form-data">
+
+            <form action="{{ route('admin.spareparts.update', $sparepart->id) }}" method="POST" enctype="multipart/form-data">
 
                 @csrf
                 @method('PUT')
+                @include('admin.spareparts._form')
 
-                @include('admin.spareparts._form', ['sparepart' => $sparepart])
+                <div class="preview-box mt-4">
 
-                {{-- Nama Sparepart --}}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">
-                        Nama Sparepart <span class="text-danger">*</span>
+                    <label class="form-label">
+                        Gambar Saat Ini
                     </label>
-                    <input type="text"
-                           name="name"
-                           class="form-control"
-                           value="{{ old('name', $sparepart->name) }}"
-                           required>
-                </div>
 
-                {{-- Deskripsi --}}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Deskripsi</label>
-                    <textarea name="description"
-                              rows="3"
-                              class="form-control">{{ old('description', $sparepart->description) }}</textarea>
-                </div>
+                    <div>
 
-                <div class="row">
-                    {{-- Harga --}}
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label fw-semibold">
-                            Harga (Rp) <span class="text-danger">*</span>
-                        </label>
-                        <input type="number"
-                               name="price"
-                               class="form-control"
-                               value="{{ old('price', $sparepart->price) }}"
-                               min="0"
-                               required>
+                        @if($sparepart->image)
+
+                            <img src="{{ asset('storage/'.$sparepart->image) }}"
+                                 class="preview-image">
+
+                        @else
+
+                            <div class="text-muted">
+                                Tidak ada gambar
+                            </div>
+
+                        @endif
+
                     </div>
 
-                    {{-- Stok --}}
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label fw-semibold">
-                            Stok <span class="text-danger">*</span>
-                        </label>
-                        <input type="number"
-                               name="stock"
-                               class="form-control"
-                               value="{{ old('stock', $sparepart->stock) }}"
-                               min="0"
-                               required>
-                    </div>
-
-                    {{-- Status --}}
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label fw-semibold">Status</label>
-
-                        {{-- hidden supaya tetap terkirim --}}
-                        <input type="hidden" name="is_active" value="0">
-
-                        <div class="form-check mt-2">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   name="is_active"
-                                   value="1"
-                                   {{ old('is_active', $sparepart->is_active) ? 'checked' : '' }}>
-                            <label class="form-check-label">
-                                Aktif
-                            </label>
-                        </div>
-                    </div>
                 </div>
 
-                {{-- Gambar Lama --}}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Gambar Saat Ini</label><br>
+                <div class="mt-4">
 
-                    @if ($sparepart->image)
-                        <img src="{{ asset('storage/'.$sparepart->image) }}"
-                             class="img-thumbnail mb-2"
-                             style="max-height: 200px;">
-                    @else
-                        <p class="text-muted">Tidak ada gambar</p>
-                    @endif
-                </div>
-
-                {{-- Upload Gambar Baru --}}
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">
+                    <label class="form-label">
                         Ganti Gambar (Opsional)
                     </label>
-                    <input type="file"
-                           name="image"
-                           class="form-control"
-                           accept="image/*">
+
+                    <input type="file" name="image" class="form-control" accept="image/*">
+
                     <small class="text-muted">
                         Kosongkan jika tidak ingin mengganti gambar
                     </small>
+
                 </div>
 
-                <div class="text-end">
-                    <button type="submit" class="btn btn-primary px-4">
-                        Update
-                    </button>
-                    <a href="{{ route('admin.spareparts.index') }}"
-                       class="btn btn-outline-secondary ms-2">
+                <div class="action-area text-end">
+
+                    <a href="{{ route('admin.spareparts.index') }}" class="btn btn-outline-secondary">
                         Batal
+
                     </a>
+
+                    <button type="submit" class="btn btn-primary px-4 ms-2">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Update Sparepart
+
+                    </button>
+
                 </div>
 
             </form>
+
         </div>
+
     </div>
+
 </div>
+
 @endsection

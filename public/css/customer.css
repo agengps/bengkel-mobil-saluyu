@@ -1,12 +1,125 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    padding-top: 72px; /* tinggi navbar fixed-top */
+    background-color: #fff;
+}
+
 .hero {
-    background: url('/images/banner.jpg') center/cover no-repeat;
-    height: 80vh;
-    position: relative;
+    height: calc(100svh - 72px); /* FIX mobile viewport */
+    background: url('/images/banner.jpg') center center / cover no-repeat;
+    margin: 0;
+    padding: 0;
 }
 
 .hero-overlay {
-    background: rgba(0,0,0,0.6);
     height: 100%;
+    background: rgba(0, 0, 0, 0.6);
     display: flex;
     align-items: center;
+}
+
+
+@supports not (height: 100svh) {
+    .hero {
+        height: calc(100vh - 72px);
+    }
+}
+
+
+section {
+    margin-top: 0;
+}
+
+.container {
+    overflow-x: hidden; 
+}
+
+
+.card {
+    border-radius: 12px;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+
+.navbar-nav {
+    text-align: center;
+}
+
+.navbar-nav .btn {
+    width: auto;
+}
+
+
+.swiper {
+    padding-bottom: 40px;
+}
+
+.swiper-slide {
+    height: auto;
+}
+
+.swiper-button-next,
+.swiper-button-prev {
+    color: #e63946;
+}
+
+
+@media (max-width: 576px) {
+
+    h1 {
+        font-size: 22px;
+        line-height: 1.3;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+
+    .navbar-nav .btn {
+        width: 100%;
+    }
+
+    section {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .hero {
+        height: calc(100svh - 72px);
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    h1 {
+        font-size: 26px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
 }

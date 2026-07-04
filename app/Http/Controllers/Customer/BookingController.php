@@ -6,43 +6,42 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Booking;
 use App\Models\Mechanic;
-use App\Models\MechanicAssignment;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 
 class BookingController extends Controller
 {
-    
-    public function index()
-    {
-        $bookings = Booking::where('user_id', auth()->id())
-            ->latest()
-            ->get();
-
-        return view('customer.bookings.index', compact('bookings'));
-    }
-
-    
     public function __construct()
     {
         $this->middleware(['auth', 'role:customer']);
     }
 
-    // form booking
+    public function index()
+    {
+        $bookings = Booking::with(['service', 'invoice'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        
+
+        return view('customer.bookings.index', compact('bookings'));
+    }
+
     public function create()
     {
         return view('customer.booking.create');
     }
 
-    // simpan booking
     public function store(Request $request)
     {
         $request->validate([
-            'vehicle_name' => 'required|string',
-            'plate_number' => 'required|string',
-            'phone_number' => 'required|string',
+            'vehicle_name' => 'required',
+            'plate_number' => 'required',
+            'address'      => 'required',
+            'phone_number' => 'required',
             'service_id'   => 'required|exists:services,id',
-            'booking_date' => 'required|date',
-            'complaint'    => 'nullable|string',
+            'booking_date' => 'required|date|after:today',
         ]);
 
         Booking::create([
@@ -50,30 +49,66 @@ class BookingController extends Controller
             'service_id'   => $request->service_id,
             'vehicle_name' => $request->vehicle_name,
             'plate_number' => $request->plate_number,
+            'address'      => $request->address,
+            'complaint'    => $request->complaint,
             'phone_number' => $request->phone_number,
             'booking_date' => $request->booking_date,
-            'complaint'    => $request->complaint,
             'status'       => 'menunggu',
         ]);
-        
 
-        return redirect()->back()->with('success', 'Booking berhasil dikirim');
+        return redirect()->route('customer.bookings')
+            ->with('success', 'Booking berhasil dikirim');
     }
 
-    public function assignMechanic(Request $request, Booking $booking)
+    public function show(int $id)
+    {
+        $booking = Booking::with([ 'service', 'mechanicAssignment.mechanic', 'spareparts.sparepart','invoice'
+        ])->findOrFail($id);
+
+        // keamanan
+        if ($booking->user_id != Auth::id()) {
+            abort(403);
+        }
+
+        return view('customer.booking.show', compact('booking'));
+    }
+
+    
+public function uploadBukti(Request $request, int $id)
 {
     $request->validate([
-        'mechanic_id' => 'required|exists:mechanics,id',
+        'bukti' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
     ]);
 
-    MechanicAssignment::updateOrCreate(
-        ['booking_id' => $booking->id],
-        [
-            'mechanic_id' => $request->mechanic_id,
-            'assigned_at' => now()
-        ]
-    );
+    $booking = Booking::findOrFail($id);
 
-    return back()->with('success', 'Mekanik berhasil ditugaskan');
+    if ($booking->user_id != Auth::id()) {
+        abort(403);
+    }
+
+    if ($request->hasFile('bukti')) {
+
+        if ($booking->bukti) {
+
+            Storage::disk('public')->delete($booking->bukti);
+
+        }
+
+        $path = $request->file('bukti') ->store('bukti', 'public');
+
+        $booking->bukti = $path;
+        $booking->payment_status = 'pending';
+        $booking->save();
+
+        return back()->with(
+            'success',
+            'Bukti berhasil diupload'
+        );
+    }
+
+    return back()->with(
+        'error',
+        'Upload gagal'
+    );
 }
 }

@@ -13,10 +13,19 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin','customer'])->default('customer');
-            $table->string('phone')->nullable();
-        });
+      
+
+        Schema::table('invoices', function (Blueprint $table) {
+
+    if (!Schema::hasColumn('invoices', 'payment_proof')) {
+        $table->string('payment_proof')->nullable();
+    }
+
+    if (!Schema::hasColumn('invoices', 'payment_status')) {
+        $table->string('payment_status')->default('belum_bayar');
+    }
+
+});
     }
 
     /**
@@ -26,8 +35,8 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['role', 'phone']);
+        Schema::table('invoices', function (Blueprint $table) {
+            //
         });
     }
 };

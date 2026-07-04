@@ -14,19 +14,22 @@ return new class extends Migration
     public function up()
     {
         Schema::table('bookings', function (Blueprint $table) {
-        $table->enum('request_type', [
-            'service mesin',
-            'service ac',
-            'service kelistrikan'
-        ])->after('service_id');
-    });
-}
+            //
+            $table->string('payment_status')
+                ->default('belum');
 
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
     public function down()
     {
         Schema::table('bookings', function (Blueprint $table) {
-        $table->dropColumn('request_type');
-    });
-}
-
+            //
+        });
+    }
 };

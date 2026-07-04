@@ -2,60 +2,112 @@
 
 @section('title', 'Katalog Sparepart')
 
-<h2>Katalog Sparepart</h2>
+@push('styles')
+<style>
+    .sparepart-card {
+        border: 1px solid #eee;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.3s;
+        background: #fff;
+    }
 
-<div style="display:flex; gap:20px; flex-wrap:wrap">
+    .sparepart-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
 
-@forelse($spareparts as $sparepart)
-    <div style="
-        border:1px solid #ccc;
-        padding:15px;
-        width:220px;
-        border-radius:8px;
-    ">
+    .sparepart-img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+    }
 
-        {{-- GAMBAR --}}
-        @if($sparepart->image)
-            <img
-                src="{{ asset('storage/' . $sparepart->image) }}"
-                style="width:100%; height:150px; object-fit:cover; border-radius:5px;"
-            >
-        @endif
+    .btn-wa {
+        background: #25D366;
+        color: #fff;
+        border-radius: 6px;
+        padding: 8px;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
 
-        <h4>{{ $sparepart->name }}</h4>
+    .btn-wa:hover {
+        background: #20b954;
+        color: #fff;
+    }
+</style>
+@endpush
 
-        <p style="font-size:14px">
-            {{ $sparepart->deskripsi ?? 'Tidak ada deskripsi' }}
-        </p>
+@section('content')
 
-        <strong>Rp {{ number_format($sparepart->harga) }}</strong><br>
+<div class="container my-5">
 
-        <small>Stok: {{ $sparepart->stok ?? 'Tidak diketahui' }}</small>
-
-        <br><br>
-
-        <a
-            href="https://wa.me/628123456789?text={{ urlencode(
-                'Halo Admin, saya ingin menanyakan sparepart:' .
-                '\nNama: ' . $sparepart->name .
-                '\nHarga: Rp ' . number_format($sparepart->harga)
-            ) }}"
-            target="_blank"
-            style="
-                display:block;
-                text-align:center;
-                background:#25D366;
-                color:white;
-                padding:8px;
-                border-radius:5px;
-                text-decoration:none;
-            "
-        >
-            Pesan via WhatsApp
-        </a>
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-danger">Katalog Sparepart</h2>
+        <p class="text-muted">Pilih sparepart terbaik untuk kendaraan Anda</p>
     </div>
-@empty
-    <p>Sparepart belum tersedia.</p>
-@endforelse
+
+    <div class="row g-4">
+
+        @forelse($spareparts as $sparepart)
+            <div class="col-md-3 col-sm-6">
+
+                <div class="sparepart-card h-100">
+
+                    @if($sparepart->image)
+                        <img src="{{ asset('storage/' . $sparepart->image) }}" class="sparepart-img">
+                    @else
+                        <img src="https://via.placeholder.com/300x160?text=No+Image" class="sparepart-img">
+                    @endif
+
+                    <div class="p-3 d-flex flex-column">
+
+                        <h6 class="fw-bold mb-1">
+                            {{ $sparepart->name }}
+                        </h6>
+
+                        <small class="text-muted mb-2">
+                            {{ Str::limit($sparepart->deskripsi ?? 'Tidak ada deskripsi', 60) }}
+                        </small>
+
+                        <div class="fw-bold text-danger mb-1">
+                            Rp {{ number_format($sparepart->harga, 0, ',', '.') }}
+                        </div>
+
+                        <small class="text-muted mb-3">
+                            Stok: {{ $sparepart->stok ?? 'Tidak diketahui' }}
+                        </small>
+
+                        <a href="https://wa.me/{{ config('app.whatsapp_number') }}?text={{ urlencode(
+                            'Halo Admin, saya ingin menanyakan sparepart:%0A' .
+                            'Nama: ' . $sparepart->name . '%0A' .
+                            'Harga: Rp ' . number_format($sparepart->harga, 0, ',', '.')
+                        ) }}"
+                           target="_blank" class="btn-wa mt-auto">
+                            Pesan via WhatsApp
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        @empty
+            <div class="col-12 text-center">
+                <div class="alert alert-warning">
+                    Sparepart belum tersedia.
+                </div>
+            </div>
+        @endforelse
+
+    </div>
+    
+    <div class="mt-4">
+        {{ $spareparts->links() }}
+    </div>
 
 </div>
+
+@endsection

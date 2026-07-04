@@ -1,139 +1,91 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger px-4">
 
-            <!-- Left -->
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ url('/') }}">
-                        <x-application-logo class="block h-10 w-auto fill-current text-gray-600" />
+    <div class="container-fluid">
+
+        <!-- Brand -->
+        <a class="navbar-brand fw-bold text-white" href="{{ url('/') }}">
+            Bengkel Mobil Saluyu
+        </a>
+
+        <!-- Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menu -->
+        <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+
+            <!-- Menu kiri -->
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link text-white {{ request()->is('/') ? 'fw-bold text-warning' : '' }}" href="{{ url('/') }}">
+                        Beranda
                     </a>
-                </div>
+                </li>
 
-                <!-- Navigation Links (Desktop) -->
-                <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
-                    <x-nav-link :href="url('/')" :active="request()->is('/')">
-                        {{ __('Beranda') }}
-                    </x-nav-link>
+                <li class="nav-item">
+                    <a class="nav-link text-white {{ request()->routeIs('layanan') ? 'fw-bold text-warning' : '' }}" href="#">
+                        Layanan
+                    </a>
+                </li>
 
-                    <x-nav-link :href="route('cek-status')" :active="request()->routeIs('cek-status')">
-                        {{ __('Cek Status Kendaraan') }}
-                    </x-nav-link>
-                </div>
-            </div>
+                <li class="nav-item">
+                    <a class="nav-link text-white {{ request()->routeIs('sparepart') ? 'fw-bold text-warning' : '' }}" href="#">
+                        Katalog Sparepart
+                    </a>
+                </li>
 
-            <!-- Right -->
-            <div class="hidden sm:flex sm:items-center sm:ml-6">
+                <li class="nav-item">
+                    <a class="nav-link text-white {{ request()->routeIs('booking.index') ? 'fw-bold text-warning' : '' }}" href="#">
+                        Riwayat Booking
+                    </a>
+                </li>
 
-                {{-- JIKA SUDAH LOGIN --}}
+                <li class="nav-item">
+                    <a class="nav-link text-white {{ request()->routeIs('cek-status') ? 'fw-bold text-warning' : '' }}" href="{{ route('cek-status') }}">
+                        Cek Status Kendaraan
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Menu kanan -->
+            <ul class="navbar-nav">
+
                 @auth
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="flex items-center text-sm font-medium text-gray-500 hover:text-gray-700 focus:outline-none transition">
-                            <div>{{ Auth::user()->name }}</div>
+                <li class="nav-item d-flex align-items-center me-3">
+                    <span class="text-white">
+                        Halo, {{ Auth::user()->name }}
+                    </span>
+                </li>
 
-                            <div class="ml-1">
-                                <svg class="fill-current h-4 w-4" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd"
-                                          d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                          clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                <li class="nav-item">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn btn-outline-light btn-sm">
+                            Logout
                         </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-dropdown-link :href="route('logout')"
-                                onclick="event.preventDefault(); this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+                    </form>
+                </li>
                 @endauth
 
-                {{-- JIKA BELUM LOGIN --}}
                 @guest
-                <div class="flex space-x-4">
-                    <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                <li class="nav-item">
+                    <a class="btn btn-outline-light btn-sm me-2" href="{{ route('login') }}">
                         Login
                     </a>
-                    <a href="{{ route('register') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                </li>
+
+                <li class="nav-item">
+                    <a class="btn btn-light btn-sm" href="{{ route('register') }}">
                         Register
                     </a>
-                </div>
+                </li>
                 @endguest
 
-            </div>
+            </ul>
 
-            <!-- Hamburger -->
-            <div class="-mr-2 flex items-center sm:hidden">
-                <button @click="open = ! open"
-                        class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }"
-                              class="inline-flex"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }"
-                              class="hidden"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
         </div>
+
     </div>
 
-    <!-- Responsive Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="url('/')" :active="request()->is('/')">
-                {{ __('Beranda') }}
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('cek-status')" :active="request()->routeIs('cek-status')">
-                {{ __('Cek Status Kendaraan') }}
-            </x-responsive-nav-link>
-        </div>
-
-        {{-- RESPONSIVE AUTH --}}
-        @auth
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <x-responsive-nav-link :href="route('logout')"
-                        onclick="event.preventDefault(); this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
-        @endauth
-
-        {{-- RESPONSIVE GUEST --}}
-        @guest
-        <div class="pt-4 pb-1 border-t border-gray-200 space-y-1">
-            <x-responsive-nav-link :href="route('login')">
-                Login
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('register')">
-                Register
-            </x-responsive-nav-link>
-        </div>
-        @endguest
-    </div>
 </nav>

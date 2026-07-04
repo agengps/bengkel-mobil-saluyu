@@ -5,10 +5,10 @@
     <title>Register - Bengkel Saluyu</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    {{-- Bootstrap --}}
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    {{-- Bootstrap Icons --}}
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
@@ -52,14 +52,14 @@
 
 <div class="register-card">
 
-    {{-- Header --}}
+   
     <div class="text-center mb-4">
         <h4 class="fw-bold text-danger">
             SILAHKAN MEMBUAT AKUN
         </h4>
     </div>
 
-    {{-- Error --}}
+    
     @if ($errors->any())
         <div class="alert alert-danger small">
             <ul class="mb-0 ps-3">
@@ -70,11 +70,11 @@
         </div>
     @endif
 
-    {{-- Form --}}
+   
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        {{-- Nama --}}
+       
         <div class="mb-3">
             <label class="form-label fw-semibold">Nama</label>
             <input type="text"
@@ -84,7 +84,7 @@
                    required autofocus>
         </div>
 
-        {{-- Email --}}
+       
         <div class="mb-3">
             <label class="form-label fw-semibold">Email</label>
             <input type="email"
@@ -94,7 +94,7 @@
                    required>
         </div>
 
-        {{-- Password --}}
+       
         <div class="mb-3">
             <label class="form-label fw-semibold">Password</label>
             <div class="input-group">
@@ -111,7 +111,7 @@
             </div>
         </div>
 
-        {{-- Konfirmasi Password --}}
+       
         <div class="mb-4">
             <label class="form-label fw-semibold">Konfirmasi Password</label>
             <div class="input-group">
@@ -128,14 +128,14 @@
             </div>
         </div>
 
-        {{-- Button --}}
+        
         <div class="d-grid mb-3">
             <button class="btn btn-gradient">
                 DAFTAR SEKARANG
             </button>
         </div>
 
-        {{-- Login --}}
+        
         <div class="text-center small">
             Sudah punya akun?
             <a href="{{ route('login') }}" class="text-danger fw-semibold">
